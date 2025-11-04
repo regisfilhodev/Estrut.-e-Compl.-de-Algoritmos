@@ -3,70 +3,71 @@ class Tree:
         self.raiz = None
 
     def insere(self, valor):
-        if self.raiz == None:
+        if self.raiz is None:
             self.raiz = No(valor)
         else:
             self.raiz = self.raiz.inserir(valor)
 
+    def remover(self, valor):
+        if self.raiz is not None:
+            self.raiz = self.raiz.remover(valor)
+
     def em_ordem(self, no):
-        if no != None:
+        if no is not None:
             self.em_ordem(no.esq)
-            print(no.info)
+            print(no.info, end=" ")
             self.em_ordem(no.dir)
 
+    # Exibição com ligações entre os nós (centralizado e descendo)
     def exibir(self):
-        linhas, *_ = self._exibir_no(self.raiz)
+        linhas, *_ = self._exibir_aux(self.raiz)
         for linha in linhas:
             print(linha)
 
-    def _exibir_no(self, no):
-        """Desenha a árvore com o nó raiz central e galhos para baixo."""
+    def _exibir_aux(self, no):
         if no is None:
-            return [], 0, 0, 0
+            return [""], 0, 0, 0
 
-        linha_info = str(no.info)
-        largura_no = len(linha_info)
+        linha_valor = str(no.info)
+        largura_valor = len(linha_valor)
 
-        # Nó folha
         if no.esq is None and no.dir is None:
-            return [linha_info], largura_no, 1, largura_no // 2
+            return [linha_valor], largura_valor // 2, largura_valor, 1
 
-        # Esquerda e direita
-        esq_linhas, esq_larg, esq_alt, esq_centro = self._exibir_no(no.esq)
-        dir_linhas, dir_larg, dir_alt, dir_centro = self._exibir_no(no.dir)
+        # Só tem filho à esquerda
+        if no.dir is None:
+            linhas_esq, pos_esq, largura_esq, altura_esq = self._exibir_aux(no.esq)
+            primeiro = (pos_esq + 1) * " " + (largura_esq - pos_esq - 1) * "_" + linha_valor
+            segundo = pos_esq * " " + "╱" + (largura_esq - pos_esq - 1 + largura_valor) * " "
+            shifted = [linha + largura_valor * " " for linha in linhas_esq]
+            return [primeiro, segundo] + shifted, largura_esq + largura_valor // 2, largura_esq + largura_valor, altura_esq + 2
 
-        # Altura máxima
-        altura = max(esq_alt, dir_alt)
+        # Só tem filho à direita
+        if no.esq is None:
+            linhas_dir, pos_dir, largura_dir, altura_dir = self._exibir_aux(no.dir)
+            primeiro = linha_valor + pos_dir * "_" + (largura_dir - pos_dir) * " "
+            segundo = (largura_valor) * " " + "╲" + (largura_dir - pos_dir - 1) * " "
+            shifted = [largura_valor * " " + linha for linha in linhas_dir]
+            return [primeiro, segundo] + shifted, largura_valor // 2, largura_valor + largura_dir, altura_dir + 2
 
-        espacamento = 3
-        largura_total = esq_larg + espacamento + dir_larg
-
-        centro = esq_larg + espacamento // 2
-
-
-        linha_raiz = (
-            " " * (esq_centro + 1)
-            + "_" * (esq_larg - esq_centro - 1)
-            + linha_info
-            + "_" * dir_centro
-            + " " * (dir_larg - dir_centro)
+        # Tem dois filhos
+        linhas_esq, pos_esq, largura_esq, altura_esq = self._exibir_aux(no.esq)
+        linhas_dir, pos_dir, largura_dir, altura_dir = self._exibir_aux(no.dir)
+        primeiro = (
+            (pos_esq + 1) * " " + (largura_esq - pos_esq - 1) * "_"
+            + linha_valor +
+            pos_dir * "_" + (largura_dir - pos_dir) * " "
         )
-
-        linha_ligacoes = (
-            " " * esq_centro
-            + ("/" if no.esq else " ")
-            + " " * (esq_larg - esq_centro - 1 + largura_no + dir_centro)
-            + ("\\" if no.dir else " ")
+        segundo = (
+            pos_esq * " " + "╱" +
+            (largura_esq - pos_esq - 1 + largura_valor + pos_dir) * " " +
+            "╲" + (largura_dir - pos_dir - 1) * " "
         )
-
-        linhas_finais = [linha_raiz, linha_ligacoes]
-
-        for i in range(altura):
-            e = esq_linhas[i] if i < len(esq_linhas) else " " * esq_larg
-            d = dir_linhas[i] if i < len(dir_linhas) else " " * dir_larg
-            linhas_finais.append(e + " " * espacamento + d)
-
-        return linhas_finais, largura_total, altura + 2, centro
+        altura = max(altura_esq, altura_dir)
+        linhas_esq += [" " * largura_esq] * (altura - altura_esq)
+        linhas_dir += [" " * largura_dir] * (altura - altura_dir)
+        linhas = [a + largura_valor * " " + b for a, b in zip(linhas_esq, linhas_dir)]
+        return [primeiro, segundo] + linhas, largura_esq + largura_valor // 2, largura_esq + largura_valor + largura_dir, altura + 2
 
 
 class No:
@@ -77,19 +78,13 @@ class No:
         self.altura = 1
 
     def altura_no(self, no):
-        if no == None:
-            return 0
-        return no.altura
+        return 0 if no is None else no.altura
 
     def atualiza_altura(self):
-        h_esq = self.altura_no(self.esq)
-        h_dir = self.altura_no(self.dir)
-        self.altura = 1 + max(h_esq, h_dir)
+        self.altura = 1 + max(self.altura_no(self.esq), self.altura_no(self.dir))
 
     def fator_balanceamento(self):
-        h_esq = self.altura_no(self.esq)
-        h_dir = self.altura_no(self.dir)
-        return h_esq - h_dir
+        return self.altura_no(self.esq) - self.altura_no(self.dir)
 
     def rotacao_direita(self):
         nova_raiz = self.esq
@@ -112,26 +107,50 @@ class No:
         fb = self.fator_balanceamento()
 
         if fb > 1:
-            if self.esq != None and self.esq.fator_balanceamento() < 0:
+            if self.esq and self.esq.fator_balanceamento() < 0:
                 self.esq = self.esq.rotacao_esquerda()
             return self.rotacao_direita()
-
         if fb < -1:
-            if self.dir != None and self.dir.fator_balanceamento() > 0:
+            if self.dir and self.dir.fator_balanceamento() > 0:
                 self.dir = self.dir.rotacao_direita()
             return self.rotacao_esquerda()
-
         return self
 
     def inserir(self, valor):
         if valor < self.info:
-            if self.esq == None:
+            if self.esq is None:
                 self.esq = No(valor)
             else:
                 self.esq = self.esq.inserir(valor)
         elif valor > self.info:
-            if self.dir == None:
+            if self.dir is None:
                 self.dir = No(valor)
             else:
                 self.dir = self.dir.inserir(valor)
+        return self.balancear()
+
+    def remover(self, valor):
+        if valor < self.info:
+            if self.esq:
+                self.esq = self.esq.remover(valor)
+        elif valor > self.info:
+            if self.dir:
+                self.dir = self.dir.remover(valor)
+        else:
+            # caso 1: sem filhos
+            if self.esq is None and self.dir is None:
+                return None
+            # caso 2: um filho
+            elif self.esq is None:
+                return self.dir
+            elif self.dir is None:
+                return self.esq
+            # caso 3: dois filhos
+            else:
+                sucessor = self.dir
+                while sucessor.esq:
+                    sucessor = sucessor.esq
+                self.info = sucessor.info
+                self.dir = self.dir.remover(sucessor.info)
+
         return self.balancear()

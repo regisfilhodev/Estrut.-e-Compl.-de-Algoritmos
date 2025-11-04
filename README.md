@@ -32,20 +32,50 @@ python main.py
 --- 
 ## Saida Esperada
 ```bash
+#Inserções
 ➡️ Inserindo 30...
- 30
+30
 
 ➡️ Inserindo 20...
   30
- /  \
-20
+ ╱  
+20  
 
 ➡️ Inserindo 40...
-   30
-  /  \
-20   40
+  30_ 
+ ╱   ╲
+20  40
+
+➡️ Inserindo 10...
+    30_ 
+   ╱   ╲
+  20  40
+ ╱      
+10      
 
 ... (etc.)
 
 ```
 ---
+```bash
+#Remoções
+❌ Removendo 10...
+  __30___
+ ╱       ╲
+20_     40_
+  ╲   ╱   ╲
+  25  35  50
+
+❌ Removendo 30...
+  __35_
+ ╱     ╲
+20_   40_
+  ╲    ╲
+  25    50
+
+❌ Removendo 40...
+  __35_
+ ╱     ╲
+20_   50
+  ╲
+  25
