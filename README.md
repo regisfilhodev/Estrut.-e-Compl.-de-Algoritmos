@@ -27,10 +27,11 @@ Fornecer:
 3. No terminal, execute:
 
 ```bash
-python teste.py
-
+python main.py
+```
 --- 
 ## Saida Esperada
+```bash
 ➡️ Inserindo 30...
  30
 
@@ -46,5 +47,5 @@ python teste.py
 
 ... (etc.)
 
-
+```
 ---

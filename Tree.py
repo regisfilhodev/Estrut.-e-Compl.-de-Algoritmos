@@ -14,7 +14,6 @@ class Tree:
             print(no.info)
             self.em_ordem(no.dir)
 
-    # ===== NOVA FUNÇÃO PARA EXIBIR A ÁRVORE =====
     def exibir(self):
         linhas, *_ = self._exibir_no(self.raiz)
         for linha in linhas:
@@ -39,13 +38,12 @@ class Tree:
         # Altura máxima
         altura = max(esq_alt, dir_alt)
 
-        # Espaço entre subárvores
         espacamento = 3
         largura_total = esq_larg + espacamento + dir_larg
 
         centro = esq_larg + espacamento // 2
 
-        # Primeira linha (valor do nó)
+
         linha_raiz = (
             " " * (esq_centro + 1)
             + "_" * (esq_larg - esq_centro - 1)
@@ -54,7 +52,6 @@ class Tree:
             + " " * (dir_larg - dir_centro)
         )
 
-        # Segunda linha (ligações)
         linha_ligacoes = (
             " " * esq_centro
             + ("/" if no.esq else " ")
@@ -62,10 +59,8 @@ class Tree:
             + ("\\" if no.dir else " ")
         )
 
-        # Combinar as linhas
         linhas_finais = [linha_raiz, linha_ligacoes]
 
-        # Preencher subárvores
         for i in range(altura):
             e = esq_linhas[i] if i < len(esq_linhas) else " " * esq_larg
             d = dir_linhas[i] if i < len(dir_linhas) else " " * dir_larg
